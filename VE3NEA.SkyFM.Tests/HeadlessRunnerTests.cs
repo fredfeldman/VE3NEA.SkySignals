@@ -14,17 +14,18 @@ namespace VE3NEA.SkyFM.Tests
   /// </summary>
   public class HeadlessRunnerTests
   {
+    // local only, not tracked in git
+    private const string ArissTranscript = "asr-spike/transcripts/2026-07-04_23_03_57_ARISS.int8.novad.json";
+
     private readonly ITestOutputHelper output;
     public HeadlessRunnerTests(ITestOutputHelper o) => output = o;
 
-    [Fact]
+    [RepoFileFact(ArissTranscript)]
     public void Ariss_SingleTranscribedFile_ScoresAgainstCorpusTruth()
     {
       var corpus = Corpus.Load(RepoFiles.Find(Path.Combine("corpus", "ground-truth.json")));
       var rec = corpus.Recordings.Single(r => r.File == "2026-07-04_23_03_57_ARISS.iq.wav");
-      string transcriptName = rec.File.Replace(".iq.wav", ".int8.novad.json");
-      var transmissions = HeadlessRunner.LoadTranscript(
-        RepoFiles.Find(Path.Combine("asr-spike", "transcripts", transcriptName)));
+      var transmissions = HeadlessRunner.LoadTranscript(RepoFiles.Find(ArissTranscript));
 
       var result = HeadlessRunner.Run(transmissions, rec);
 
@@ -48,13 +49,12 @@ namespace VE3NEA.SkyFM.Tests
       result.Symbols.Recall.Should().BeGreaterThanOrEqualTo(0.94);
     }
 
-    [Fact]
+    [RepoFileFact(ArissTranscript)]
     public void Ariss_StoredTranscript_EmitPolicy_TradesRecallForPrecision()
     {
       var corpus = Corpus.Load(RepoFiles.Find(Path.Combine("corpus", "ground-truth.json")));
       var rec = corpus.Recordings.Single(r => r.File == "2026-07-04_23_03_57_ARISS.iq.wav");
-      var transmissions = HeadlessRunner.LoadTranscript(RepoFiles.Find(Path.Combine(
-        "asr-spike", "transcripts", rec.File.Replace(".iq.wav", ".int8.novad.json"))));
+      var transmissions = HeadlessRunner.LoadTranscript(RepoFiles.Find(ArissTranscript));
 
       var result = HeadlessRunner.Run(transmissions, rec, new EmitPolicy());
       var baseline = HeadlessRunner.Run(transmissions, rec);
