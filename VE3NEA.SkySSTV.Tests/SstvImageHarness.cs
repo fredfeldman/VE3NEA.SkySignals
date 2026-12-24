@@ -52,9 +52,11 @@ namespace VE3NEA.SkySSTV.Tests
       output.WriteLine($"{mode}: detected={res.Mode} fromVis={res.FromVis} PSNR={psnr:0.0} dB");
       psnr.Should().BeGreaterThan(15.0, "the decoded image must actually be aligned with the source");
 
-      string path = Path.Combine(OutDir, $"synthetic_{mode}.png");
+      string dir = Path.Combine(Path.GetTempPath(), "VE3NEA.SkySSTV.Tests");
+      string path = Path.Combine(dir, $"synthetic_{mode}.png");
       img.SavePng(path);
-      src.SavePng(Path.Combine(OutDir, $"synthetic_{mode}_source.png"));
+      src.SavePng(Path.Combine(dir, $"synthetic_{mode}_source.png"));
+      output.WriteLine($"saved to {path}");
       File.Exists(path).Should().BeTrue();
     }
 
